@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.0
+
+- **Live pass-through / COLORBOX** (`UTILITY *02`) — turn your sampler into a live audio pass-through (ADC→DAC monitor), no sampling required, with independent filter tracking / anti-alias bypass for input and output
+- **Extended RAM diagnostics & Skip Bad RAM** (`UTILITY *01`) — report failing RAM and keep working around a bad chip instead of a dead sampler; each build also ships an included standalone RAM Test disk
+- **Stable 5.0 release** — promotes the 5b4 experimental FAT/WAV builds to the final 5.0 release; firmware now ships as per-sampler zip packages (HFE + IMG, with DD/HD and the S950 ROM / SCSI image where applicable)
+
 ## 5b4 - new experimental FAT/WAV builds
 
 - **Virtual sample slicing** (`EDIT SAMPLE *05`) — slice a sample or loop into up to 64 independently playable slices, with no extra memory used

@@ -1,10 +1,11 @@
-# MADLABZ OS 5.0 beta 4 for the AKAI S900 / S950
+# MADLABZ OS 5.0 for the AKAI S900 / S950
 
 A new operating system for the AKAI **S900** and **S950** that adds a ton of new features. Boots from a floppy disk/image and loads into resident ram so you can easily return to your stock OS by just removing the Madlabz OS floppy disk/image and power cycling the sampler. 
 
 ---
 # CONTENTS
 
+- [Which build has what](#which-build-has-what)
 - [1. Time stretch `EDIT SAMPLE *14`](#1-time-stretch-edit-sample-14)
 - [2. Virtual Sample slicing `EDIT SAMPLE *05`](#2-virtual-sample-slicing-edit-sample-05)
 - [3. Filter tracking and bypass (per keygroup)](#3-filter-tracking-and-bypass-per-keygroup)
@@ -24,6 +25,25 @@ A new operating system for the AKAI **S900** and **S950** that adds a ton of new
 - [17. Segment-pool exhaustion fix (S950)](#17-segment-pool-exhaustion-fix-s950)
 - [18. Disk reliability — verify after write](#18-disk-reliability--verify-after-write)
 - [19. Mistake prevention](#19-mistake-prevention)
+- [20. Skip bad RAM and the RAM Test disk](#20-skip-bad-ram-and-the-ram-test-disk)
+- [21. COLORBOX — live pass-through `UTILITY *02`](#21-colorbox--live-pass-through-utility-02)
+
+---
+# Which build has what
+
+MADLABZ OS ships as three OS builds — **S900**, **S950 FAT** and **S950 SCSI**. Separater **RAM Test** disk is included in all build variants.
+
+| Capability | S900 | S950 FAT | S950 SCSI |
+|---|:---:|:---:|:---:|
+| DD floppy (`.img` / `.hfe`) | ✔ | ✔ | ✔ |
+| HD (1.6 MB) floppy | — | ✔ | ✔ |
+| EPROM / `.rom` option | — | ✔ | ✔ |
+| SCSI hard disk (`.hda`) | — | — | ✔ |
+| FAT12 / WAV import (ch. 4) | ✔ | ✔ | — |
+| COLORBOX input monitor — `UTILITY *02` (ch. 21) | ✔ | ✔ | — |
+| RAM Test disk (ch. 20) | ✔ (DD) | ✔ (DD / HD) | ✔ (DD / HD) |
+
+S950 Users choose the FAT build if you want FAT/WAV/COLORBOX, or the SCSI build if you need to boot and load from a SCSI hard disk.
 
 ---
 # MADLABZ OS features explained
@@ -46,8 +66,7 @@ Native to S950 now also available for S900 users.
 The remaining fields (`*D-time`, `*Auto D`, `*Mon1/pol2`) tune the stretch quality — the processing
 window and whether it is chosen automatically. Start with `*Auto D` and adjust to your taste.
 
-**Note:** If you leave `*New name` the same as the source, the stretch is refused with `NO! Must be new
-name` — rename the output and run `*Do` again.
+**Note:** If you leave `*New name` the same as the source, the stretch is refused with `NO! Must be new name` — rename the output and run `*Do` again.
 
 ## 2. Virtual Sample slicing `EDIT SAMPLE *05`
 
@@ -541,5 +560,106 @@ Nothing dramatic happens — you are simply back at the main menu and can carry 
 into a hex service monitor and stayed frozen until you power-cycled.)
 
 ---
+## 20. Included RAM Test Disk and Skip bad RAM
 
+If your samples get **corrupted** during playback it's time to test RAM in your sampler. The Stock OS has its own RAM test procedure, but MADLABZ RAM TEST is simply better.
+Not only it run extended tests that can detect marginal RAM that Stock OS would not be able to detect, but more importantly gives you ability to keep sample data away from affected RAM regions.
+
+This is a **stopgap, not a repair** — a bit of duct tape so you can use your sampler instead of using it as a doorstop.
+
+### Running the RAM Test
+
+**Madlabz RAM Test** is a small (2kb) utility that boots from its own disk. It only requires 7kb of working low RAM region. This can be handy when the sampler has partially damaged/marginal memory ICs affecting OS Runtime region.   
+While Stock OS ram diagnostics only test Sample RAM, Madlabz RAM Test covers entire memory and catches **marginal** cells, not just hard-dead ones.
+
+When it finishes it reports the **failing chips** by their IC number, and a **recommended set of Skip bad RAM values** for Madlabz OS 5.0 `UTILITY *01` page. Those changes can be persisted so you won't need to change those settings unless you finally replace the bad ICs. 
+A fault that lands in the OS's own runtime region is flagged as **not skippable**, that chip has to be replaced.
+
+### The Skip bad RAM page — `UTILITY *01`
+
+Press **UTILITY** to open the Skip bad RAM page and enter the numbers the RAM Test gave you into the fields. 
+
+Since the S900 and S950 has different physical memory layout they have slightly different set of controls. On the S950 a bad chip takes out a whole 256-Kword block. The ceiling also scales automatically to however much RAM is installed (stock 512 Kword or an expanded unit). S900 physical memory is laid out differently and one weak chip tends to spoil a band of cells you can fence off *in place*, keeping the good RAM on both sides. Hence S950 RAM Test looks for single continuos good region, while S900 can support up to 2 regions. 
+
+**S950 — two knobs (`*BASE` `*lo`/`*hi`).**
+  ```
+  *01  *BASE  *lo *hi              MADLABZ
+  MEM   ON   1000-1536             OS v5.0
+  ```
+
+**S900 — four knobs (`*BASE` `*lo`/`*hi` **and** `*HOLE` `*lo`/`*hi`).**
+  ```
+  *01 *BASE *lo *hi *HOLE *lo *hi  MADLABZ
+  MEM  OFF   48-512  ON   102-103  OS v5.0
+  ```
+
+Values are **Kwords** measured from the start of sample memory (OS runtime takes the first 48 Kwords on both machines). Out-of-range entries are clamped automatically.
+
+### Saving your settings onto the OS disk
+
+Skip bad RAM values live in the sampler's **overall settings**, which the disk saves alongside your programs and samples.
+
+To put settings *and* keep the disk bootable you do a **two-save dance**, both saves while MADLABZ is running in RAM, **Do not reboot until step 5.**
+
+**Step 1 — set the SKIP RAM config.** **UTILITY** → `*01`. Enter the values as prescribed from Madlabz RAM TEST. 
+
+```
+*01  *BASE  *lo *hi              MADLABZ
+MEM   ON   1000-1536             OS v5.0
+```
+
+**Step 2 — save the data.** **DISK** → `*04` → **ENT**. This writes your settings + programs + samples and erases the on-disk OS (still running in RAM).
+
+```
+*04  Clear disk and save        Mem- 97%        SAVING ████
+     entire memory (ENT)        Dsk- 97%   →    (writes settings + data)
+```
+
+**Step 3 — rename the program to the magic name.** **EDIT PROGRAM** → `*01`, cursor to the `*Rename`
+field (row 2), set the name to `#### #####`:
+
+```
+*01       *Select, Copy      0123456789      *01       *Select, Copy      0123456789
+ PROGRAM  *Rename, Delete(-) 0123456789  →    PROGRAM  *Rename, Delete(-) #### #####
+```
+
+**Step 4 — save the OS back.** **DISK** → `*04` → **ENT** again. 
+
+```
+*04  Clear disk and save        Mem- 95%        SAVING S950  5.0
+     entire memory (ENT)        Dsk- 95%   →    (writes the OS object)
+```
+
+**Step 5 — reboot.** The disk boots MADLABZ OS and applies your saved settings automatically
+
+Verify your saved changed in **UTILS** `01`. Once you replace BAD RAM ICs you can either repeat the procedure to disable settings or download the fresh Madlabz OS disk.
+
+---
+## 21. COLORBOX — live pass-through `UTILITY *02`
+
+Hook your Akai S900/S950 straight to your audio interface and pass-through signal without having to sample it! A colorbox! Connect your sampler with audio interface as normal MIC or Line Input and MIX for Output.
+
+Press **UTILITY** → `*02`. The monitor **arms itself** the moment you move any of the fields - this is intentional as the pass-through requires to arm a small cyclic buffer in sample ram that is disarmed once you leave the page. The buffer is safe for your sample data, as it will find the first free region.
+
+```
+*02  *Rate *Cut *ADC=0  *DAC=0   MADLABZ
+THRU 10000  99 DEFAULT DEFAULT   OS v5.0
+```
+
+Changes apply **live** without stopping the sound:
+
+- **`*Rate`** — the audio bandwidth. Range **98–16000** Hz on the S900; **98–19200** Hz on the S950 (19200 =  48 kHz).
+- **`*Cut`** — the analog filter cutoff, **0–99**. Same as your Keygroup filter knob.
+- **`*ADC`** — the **input** filter mode (the anti-alias filter ahead of the converter).
+- **`*DAC`** — the **output** filter mode (the play filter on the way out).
+
+`*ADC` and `*DAC` each select one of six filter behaviours, shown as a label under the knob:
+
+```
+0 DEFAULT   1 +1 OCT   2 +2 OCT   3 NoTrack   4 Open16k   5 Open20k
+```
+
+`DEFAULT` same behavior as Stock, `+1 OCT` / `+2 OCT` raise the filter tracking, `NoTrack` disables it, `Open16k` / `Open20k` force the wide anti-alias ceilings. The two stages are independent so you can open ADC wide open while still controlling the filter cutoff or bypass both ADC and DAC anti-alias filters to get the top end you never know you would hear from your Akai sampler.
+
+---
 

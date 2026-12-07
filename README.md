@@ -1,8 +1,12 @@
 # MADLABZ OS 5.0 for the AKAI S900 and S950
 
-A new operating system for the AKAI **S900** and **S950** adding ton of new features whiles maintaining backward-compatibility with stock OS. Boots from a floppy disk/image. Available Sample RAM is the same as stock!
+A new operating system for the AKAI **S900** and **S950** adding ton of new features whiles maintaining backward-compatibility with stock OS. Boots from a floppy disk/image while S950 also includes binary ROM and SCSI disk image. Available Sample RAM is the same as stock!
 
-**Note:** Currently in public beta. The final set of features may be reduced due to very limited space. To report issues go to [GitHub Issues](../../issues).
+To report issues go to [GitHub Issues](../../issues).
+
+---
+
+![Madlabz OS 5.0 flyer](img/Madlabz_flyer.png)
 
 ---
 
@@ -14,24 +18,26 @@ If you doesn't want to touch anything created with AI with a 10 foot pole then s
 
 ## Download
 
-Firmware images are published on the [Releases](../../releases) page:
+Firmware zip files are published on the [Releases](../../releases) page:
 
-| Madlabz OS disk image    | Sampler | Floppy | SCSI | Disk Format  |
-| ------------------------ | ------- | ------ | ---- | ------------ |
-| s950-scsi-madlabz-os.img | S950    | DD+HD  | Yes  | Akai only    |
-| s950-fat-madlabz-os.img  | S950    | DD+HD  | No   | Akai + FAT12 |
-| s900-fat-madlabz-os.img  | S900    | DD     | No   | Akai + FAT12 |
+| Madlabz OS package           | Sampler | HFE+IMG | SCSI | ROM | Ram Test |
+| ---------------------------- | ------- | ------- | ---- | --- | -------- |
+| s950-madlabz-os-5.0-scsi.zip | S950    | DD+HD   | Yes  | Yes | Included |
+| s950-madlabz-os-5.0-fat.zip  | S950    | DD+HD   | No   | No  | Included |
+| s900-madlabz-os-5.0.zip      | S900    | DD      | No   | No  | Included |
+
+S950 Users choose the FAT build if you want FAT/WAV/COLORBOX, or the SCSI build if you need to boot and load from a SCSI hard disk.
 
 ---
 
 ## Running on Hardware
 
-The firmware ships as raw Akai double-density floppy images. Except for SCSI/FAT support (S950) the the set of features is identical. Available Sample RAM is the same as stock! Which version you're currently running can be identified by boot banner (`AKAI S950 SCSI`, `AKAI S950 FAT`, `AKAI S900 FAT`).
+Each download is a zip containing the boot floppy in both `.hfe` and `.img` form. The S950 builds add an HD floppy alongside the DD one, and the S950 SCSI build also includes a binary ROM and a SCSI hard-disk image. Except for SCSI/FAT support (S950) the set of features is identical. Available Sample RAM is the same as stock! Which version you're currently running can be identified by boot banner (`AKAI S950 SCSI`, `AKAI S950 FAT`, `AKAI S900 FAT`).
 
-You can run an image two ways:
+You can run a floppy two ways:
 
-- **Floppy emulator (FlashFloppy/ HxC).** Drop the disk image on the USB stick and adjust config file to boot it
-- **Real floppy.** Write the image to a 3.5" DD disk with a Greaseweazle. A standard USB floppy drive
+- **Floppy emulator (FlashFloppy / HxC).** Copy the `.hfe` (or `.img`) to the USB stick and adjust the config file to boot it.
+- **Real floppy.** Write the `.img` to a 3.5" DD (or HD, on S950) disk with a Greaseweazle. A standard USB floppy drive
   cannot write this non-standard Akai sector layout.
 
 ---
@@ -58,6 +64,8 @@ You can run an image two ways:
 - **Mistake prevention** — a second confirmation before destructive disk operations
 - **Segment-pool exhaustion fix** (S950) — when the playback segment pool runs out, the chain is closed properly instead of playing past the sample's memory.
 - **Faster disk loads** (S900) — a program is read a whole cylinder at a time instead of one block.
+- **Extended RAM Diagnostics and Skip Bad Ram** (`UTILS *01`) — Even if it's a stop gap better a working sampler than a doorstop
+- **Live pass-through** (`UTILITY *02`) — Turn your sampler into a COLORBOX. No sampling required. Independent filter tracking/anti-alias bypass for Input and Output!
 
 ---
 
@@ -99,8 +107,8 @@ Madlabz OS S900 version increases significantly objects and the sample count. Th
 ## FAQ
 
 In case you have questions:
-- **Can you add another feature?** — I wish I could but I'm already hiting the limit on how much I can add in limited space.
-- **Why the stock features were adjusted/removed?** — MADLABZ OS has to fit in exactly the same space as the stock firmware. The key objective was to retain the same sample RAM region as stock, so compromises had to be made.
+- **Can you add another feature?** — Nope, we are out of available space!
+- **Why the stock features were adjusted/removed?** — MADLABZ OS has to fit in exactly the same space as the stock firmware. without affecting sample RAM, so compromises had to be made.
 
 ---
 
