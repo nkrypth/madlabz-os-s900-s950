@@ -23,7 +23,7 @@ Firmware zip files are published on the [Releases](../../releases) page:
 | Madlabz OS package           | Sampler | HFE+IMG | SCSI | ROM | Ram Test |
 | ---------------------------- | ------- | ------- | ---- | --- | -------- |
 | s950-madlabz-os-5.0-scsi.zip | S950    | DD+HD   | Yes  | Yes | Included |
-| s950-madlabz-os-5.0-fat.zip  | S950    | DD+HD   | No   | No  | Included |
+| s950-madlabz-os-5.0-fat.zip  | S950    | DD+HD   | No   | Yes | Included |
 | s900-madlabz-os-5.0.zip      | S900    | DD      | No   | No  | Included |
 
 S950 Users choose the FAT build if you want FAT/WAV/COLORBOX, or the SCSI build if you need to boot and load from a SCSI hard disk.
@@ -32,13 +32,15 @@ S950 Users choose the FAT build if you want FAT/WAV/COLORBOX, or the SCSI build 
 
 ## Running on Hardware
 
-Each download is a zip containing the boot floppy in both `.hfe` and `.img` form. The S950 builds add an HD floppy alongside the DD one, and the S950 SCSI build also includes a binary ROM and a SCSI hard-disk image. Except for SCSI/FAT support (S950) the set of features is identical. Available Sample RAM is the same as stock! Which version you're currently running can be identified by boot banner (`AKAI S950 SCSI`, `AKAI S950 FAT`, `AKAI S900 FAT`).
+Each download is a zip containing the boot floppy in both `.hfe` and `.img` form. The S950 builds add an HD floppy alongside the DD one and a binary ROM, and the S950 SCSI build also includes a SCSI hard-disk image. Available Sample RAM is the same as stock!
+Which version you're currently running can be identified by boot banner (`AKAI S950 SCSI`, `AKAI S950 FAT`, `AKAI S900 FAT`).
 
 You can run a floppy two ways:
 
-- **Floppy emulator (FlashFloppy / HxC).** Copy the `.hfe` (or `.img`) to the USB stick and adjust the config file to boot it.
-- **Real floppy.** Write the `.img` to a 3.5" DD (or HD, on S950) disk with a Greaseweazle. A standard USB floppy drive
-  cannot write this non-standard Akai sector layout.
+- **Floppy emulator (FlashFloppy / HxC).** Copy the `.hfe` or `.img` to the USB stick and adjust the config file to boot it.
+- **Real floppy.** Write the `.img` to a 3.5" DD (or HD, on S950) disk with a Greaseweazle. A standard USB floppy drive cannot write this non-standard Akai sector layout.
+- **SCSI disk image (S950 SCSI only)** with your SCSI Emulator (e.g. ZuluSCSI)
+- **Binary ROM no boot disks required (S950 only)** burn Madlabz OS to binary ROM and install them instead of stock ones (keep them original ones!)  
 
 ---
 
