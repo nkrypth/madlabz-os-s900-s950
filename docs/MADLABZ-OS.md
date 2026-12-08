@@ -503,7 +503,6 @@ zero.
 ```
 
 S900:
-
 ```
 *16 VCF *Attk *Dcay *Sstain *Rlse *Amnt
  *KG1     20    20     20     20   +00
@@ -538,8 +537,8 @@ The operations that clear a disk or wipe memory ask you to `press ENT a second t
 
 - **S950:** SAVE ALL (`DISK *05`), the load-all-samples action (`DISK *04 *All samples`), and FORMAT /
   WIPE (`DISK *09`, floppy / hard disk / wipe; `DISK *08` FORMAT on the S950 FAT build).
-- **S900:** `DISK *04` (clear disk and save entire memory), `DISK *08` FORMAT, and the two load-menu
-  choices that clear memory on `DISK *01` (`1` and `3`).
+- **S900:** `DISK *04` **choice 1** (clear all & save all — choice 2, `Save settings`, saves with no
+  confirm), `DISK *08` FORMAT, and the two load-menu choices that clear memory on `DISK *01` (`1` and `3`).
 
 The first ENT arms the action and shows:
 
@@ -597,69 +596,75 @@ Values are **Kwords** measured from the start of sample memory (OS runtime takes
 
 ### Saving your settings onto the OS disk
 
-Skip bad RAM values live in the sampler's **overall settings**, which the disk saves alongside your programs and samples.
+The procedure differs by machine.
 
-To put settings *and* keep the disk bootable you do a **two-save dance**, both saves while MADLABZ is running in RAM, **Do not reboot until step 5.**
-
-**Step 1 — set the SKIP RAM config.** **UTILITY** → `*01`. Enter the values as prescribed from Madlabz RAM TEST. 
-
+**S900 — one step.** Go to `DISK *04` move cursor to next next field and press **2**:
 ```
-*01  *BASE  *lo *hi              MADLABZ
-MEM   ON   1000-1536             OS v5.0
+04 *Clear all & save all (1)   Mem-  0%
+    Save settings (2)         _ Dsk-  0%
 ```
+After it completes savings, power cycle your sampler, the OS will now load your settings from the disk. You can validate that by going back to UTILS `*01`.
 
-**Step 2 — save the data.** **DISK** → `*04` → **ENT**. This writes your settings + programs + samples and erases the on-disk OS (still running in RAM).
+WARNING: **1** wipes the disk and rewrites everything from memory but **skips writing OS**.
 
+**S950 — two-step process** SAVE ALL clears the disk, so keeping it bootable takes two saves while MADLABZ runs in RAM. **Do not reboot until step 5.**
+
+**Step 1 — set the config.** e.g. **UTILITY** → `*01` (Skip bad RAM), values from Madlabz RAM TEST.
+
+**Step 2 — save the data.** **DISK** → `*04` (FAT) `*05` (SCS) → **ENT**. Writes your settings + programs + samples and erases the on-disk OS (still running in RAM).
 ```
-*04  Clear disk and save        Mem- 97%        SAVING ████
-     entire memory (ENT)        Dsk- 97%   →    (writes settings + data)
-```
-
-**Step 3 — rename the program to the magic name.** **EDIT PROGRAM** → `*01`, cursor to the `*Rename`
-field (row 2), set the name to `#### #####`:
-
-```
-*01       *Select, Copy      0123456789      *01       *Select, Copy      0123456789
- PROGRAM  *Rename, Delete(-) 0123456789  →    PROGRAM  *Rename, Delete(-) #### #####
+*05  Clear volume and save      Mem- 97%        SAVING ████
+     entire memory (ENT)        Vol- 97%   →    (writes settings + data)
 ```
 
-**Step 4 — save the OS back.** **DISK** → `*04` → **ENT** again. 
-
+**Step 3 — rename the first program ** **EDIT PROGRAM** → `*01`, cursor to `*Rename` (row 2), set the name to `#### #####`, hit ENT:
 ```
-*04  Clear disk and save        Mem- 95%        SAVING S950  5.0
-     entire memory (ENT)        Dsk- 95%   →    (writes the OS object)
+*01       *Select, Copy      #### #####
+ PROGRAM  *Rename, Delete(-) #### #####
 ```
 
-**Step 5 — reboot.** The disk boots MADLABZ OS and applies your saved settings automatically
+**Step 4 — save the OS back.** **DISK** → `*05` → **ENT** again. The first object is now `#### #####`, so the save appends the OS image without clearing — your step-2 data survives.
+```
+*05  Clear volume and save      Mem- 95%        SAVING S950  5.0
+     entire memory (ENT)        Vol- 95%   →    (writes the OS object)
+```
 
-Verify your saved changed in **UTILS** `01`. Once you replace BAD RAM ICs you can either repeat the procedure to disable settings or download the fresh Madlabz OS disk.
+**Step 5 — reboot.** The disk boots MADLABZ OS and applies your settings automatically. Verify in **UTILITY** `*01`.
+
+If you eventually fix the RAM ICs you can either revert those settings or download fresh Madlabz OS disk images from github.
 
 ---
 ## 21. COLORBOX — live pass-through `UTILITY *02`
 
 Hook your Akai S900/S950 straight to your audio interface and pass-through signal without having to sample it! A colorbox! Connect your sampler with audio interface as normal MIC or Line Input and MIX for Output.
 
-Press **UTILITY** → `*02`. The monitor **arms itself** the moment you move any of the fields - this is intentional as the pass-through requires to arm a small cyclic buffer in sample ram that is disarmed once you leave the page. The buffer is safe for your sample data, as it will find the first free region.
+Press **UTILITY** → `*02`. The monitor **arms itself** the moment you move any of the fields - this is intentional as the pass-through requires to arm a small cyclic buffer in sample ram that is disarmed once you leave the page. The buffer is safe for your sample data, as it will find the first free region. The COLORBOX is only active while you're on this page. If you want to stop it, just press any other button on the frontpanel e.g. REC, EDIT SAMPLE, etc.
 
+
+S950:
 ```
 *02  *Rate *Cut *ADC=0  *DAC=0   MADLABZ
 THRU 10000  99 DEFAULT DEFAULT   OS v5.0
 ```
 
+S900:
+```
+*02  *Rate *Cut *DAC=0           MADLABZ
+THRU 10000  99 DEFAULT           OS v5.0
+```
+
 Changes apply **live** without stopping the sound:
 
-- **`*Rate`** — the audio bandwidth. Range **98–16000** Hz on the S900; **98–19200** Hz on the S950 (19200 =  48 kHz).
+- **`*Rate`** — the audio bandwidth. Range **245–16000** Hz on the S900; **98–19200** Hz on the S950 (19200 =  48 kHz).
 - **`*Cut`** — the analog filter cutoff, **0–99**. Same as your Keygroup filter knob.
-- **`*ADC`** — the **input** filter mode (the anti-alias filter ahead of the converter).
-- **`*DAC`** — the **output** filter mode (the play filter on the way out).
+- **`*ADC`** — the **input** filter mode (the anti-alias filter). **S900** has no input filter divisor and it's always at fixed frequency hence this knob is skipped in S900 version.
+- **`*DAC`** — the **output** filter mode.
 
 `*ADC` and `*DAC` each select one of six filter behaviours, shown as a label under the knob:
-
 ```
 0 DEFAULT   1 +1 OCT   2 +2 OCT   3 NoTrack   4 Open16k   5 Open20k
 ```
 
-`DEFAULT` same behavior as Stock, `+1 OCT` / `+2 OCT` raise the filter tracking, `NoTrack` disables it, `Open16k` / `Open20k` force the wide anti-alias ceilings. The two stages are independent so you can open ADC wide open while still controlling the filter cutoff or bypass both ADC and DAC anti-alias filters to get the top end you never know you would hear from your Akai sampler.
+`DEFAULT` same behavior as Stock, `+1 OCT` / `+2 OCT` raise the filter tracking, `NoTrack` disables it, `Open16k` / `Open20k` force the wide anti-alias ceilings. On the S950 the two stages are independent, so you can open `*ADC` wide while still controlling the filter cutoff, or bypass both the ADC and DAC anti-alias filters to get the top end you never knew you would hear from your Akai sampler.
 
 ---
-

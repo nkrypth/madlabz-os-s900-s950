@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.01 - S900 fixes
+
+- **S900 one-step save settings** (`DISK *04`) — dial `2` on the save page writes just the overall settings without erasing the OS from the disk
+- **COLORBOX knobs fixed on S900** (`UTILITY *02`) — ADC code has been removed since it appears the input filter is fixed on S900 and can't be modified
+
 ## 5.0 - stable release
 
 - **Live pass-through / COLORBOX** (`UTILITY *02`) — turn your sampler into a live audio pass-through (ADC→DAC monitor), no sampling required, with independent filter tracking / anti-alias bypass for input and output

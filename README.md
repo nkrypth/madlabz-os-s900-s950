@@ -22,9 +22,9 @@ Firmware zip files are published on the [Releases](../../releases) page:
 
 | Madlabz OS package           | Sampler | HFE+IMG | SCSI | ROM | Ram Test |
 | ---------------------------- | ------- | ------- | ---- | --- | -------- |
-| s950-madlabz-os-5.0-scsi.zip | S950    | DD+HD   | Yes  | Yes | Included |
-| s950-madlabz-os-5.0-fat.zip  | S950    | DD+HD   | No   | Yes | Included |
-| s900-madlabz-os-5.0.zip      | S900    | DD      | No   | No  | Included |
+| s950-madlabz-os-5.01-scsi.zip | S950    | DD+HD   | Yes  | Yes | Included |
+| s950-madlabz-os-5.01-fat.zip  | S950    | DD+HD   | No   | Yes | Included |
+| s900-madlabz-os-5.01.zip      | S900    | DD      | No   | No  | Included |
 
 S950 Users choose the FAT build if you want FAT/WAV/COLORBOX, or the SCSI build if you need to boot and load from a SCSI hard disk.
 
